@@ -6,6 +6,10 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.1.0] - 2026-12-23
+
 ### Added
 
 - `QuizView`: fetch a published AdminKit.Quiz from a URL, render it and submit the answers, with
