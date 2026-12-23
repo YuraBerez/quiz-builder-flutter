@@ -1,0 +1,137 @@
+/// Styling of the quiz widgets.
+library;
+
+import 'package:flutter/material.dart';
+
+/// Styles the quiz widgets as a `ThemeExtension`.
+///
+/// Every field is optional: what is not set resolves from the ambient
+/// [ThemeData], so the quiz follows the host app's colors and typography out
+/// of the box. Register an instance on the host theme to restyle it:
+///
+/// ```dart
+/// ThemeData(
+///   extensions: const [
+///     QuizBuilderTheme(imageScrim: Colors.black45),
+///   ],
+/// )
+/// ```
+@immutable
+class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
+  /// Creates the theme; unset fields resolve from the ambient [ThemeData].
+  const QuizBuilderTheme({
+    this.titleStyle,
+    this.textStyle,
+    this.onImageColor,
+    this.imageScrim,
+    this.stepPadding,
+    this.primaryButtonStyle,
+    this.secondaryButtonStyle,
+    this.progressColor,
+  });
+
+  /// The style of the step title.
+  final TextStyle? titleStyle;
+
+  /// The style of the step text and the options.
+  final TextStyle? textStyle;
+
+  /// The foreground color on a background image.
+  final Color? onImageColor;
+
+  /// The scrim laid over a background image so the text stays readable.
+  final Color? imageScrim;
+
+  /// The padding around the step content.
+  final EdgeInsets? stepPadding;
+
+  /// The style of the Next and Finish buttons.
+  final ButtonStyle? primaryButtonStyle;
+
+  /// The style of the Back, Retry and Skip buttons.
+  final ButtonStyle? secondaryButtonStyle;
+
+  /// The color of the progress bar.
+  final Color? progressColor;
+
+  /// The theme from the context, or an all-defaults one.
+  static QuizBuilderTheme of(BuildContext context) =>
+      Theme.of(context).extension<QuizBuilderTheme>() ??
+      const QuizBuilderTheme();
+
+  @override
+  QuizBuilderTheme copyWith({
+    TextStyle? titleStyle,
+    TextStyle? textStyle,
+    Color? onImageColor,
+    Color? imageScrim,
+    EdgeInsets? stepPadding,
+    ButtonStyle? primaryButtonStyle,
+    ButtonStyle? secondaryButtonStyle,
+    Color? progressColor,
+  }) {
+    return QuizBuilderTheme(
+      titleStyle: titleStyle ?? this.titleStyle,
+      textStyle: textStyle ?? this.textStyle,
+      onImageColor: onImageColor ?? this.onImageColor,
+      imageScrim: imageScrim ?? this.imageScrim,
+      stepPadding: stepPadding ?? this.stepPadding,
+      primaryButtonStyle: primaryButtonStyle ?? this.primaryButtonStyle,
+      secondaryButtonStyle: secondaryButtonStyle ?? this.secondaryButtonStyle,
+      progressColor: progressColor ?? this.progressColor,
+    );
+  }
+
+  @override
+  QuizBuilderTheme lerp(ThemeExtension<QuizBuilderTheme>? other, double t) {
+    if (other is! QuizBuilderTheme) return this;
+    return QuizBuilderTheme(
+      titleStyle: TextStyle.lerp(titleStyle, other.titleStyle, t),
+      textStyle: TextStyle.lerp(textStyle, other.textStyle, t),
+      onImageColor: Color.lerp(onImageColor, other.onImageColor, t),
+      imageScrim: Color.lerp(imageScrim, other.imageScrim, t),
+      stepPadding: EdgeInsets.lerp(stepPadding, other.stepPadding, t),
+      primaryButtonStyle: t < 0.5
+          ? primaryButtonStyle
+          : other.primaryButtonStyle,
+      secondaryButtonStyle: t < 0.5
+          ? secondaryButtonStyle
+          : other.secondaryButtonStyle,
+      progressColor: Color.lerp(progressColor, other.progressColor, t),
+    );
+  }
+
+  /// The title style: [titleStyle], the headline of the ambient theme, and
+  /// [onImageColor] (or white) over an image.
+  TextStyle resolveTitleStyle(BuildContext context, {required bool onImage}) {
+    final base =
+        titleStyle ??
+        Theme.of(context).textTheme.headlineMedium ??
+        const TextStyle(fontSize: 28);
+    return onImage ? base.copyWith(color: _onImage(context)) : base;
+  }
+
+  /// The text style: [textStyle], the body of the ambient theme, and
+  /// [onImageColor] (or white) over an image.
+  TextStyle resolveTextStyle(BuildContext context, {required bool onImage}) {
+    final base =
+        textStyle ??
+        Theme.of(context).textTheme.bodyLarge ??
+        const TextStyle(fontSize: 16);
+    return onImage ? base.copyWith(color: _onImage(context)) : base;
+  }
+
+  /// The scrim over a background image; defaults to 40 % black.
+  Color resolveImageScrim(BuildContext context) =>
+      imageScrim ?? Colors.black.withValues(alpha: 0.4);
+
+  /// The padding around the step content; defaults to 24 on every side.
+  EdgeInsets resolveStepPadding(BuildContext context) =>
+      stepPadding ?? const EdgeInsets.all(24);
+
+  /// The progress bar color; defaults to the theme's primary color.
+  Color resolveProgressColor(BuildContext context) =>
+      progressColor ?? Theme.of(context).colorScheme.primary;
+
+  Color _onImage(BuildContext context) => onImageColor ?? Colors.white;
+}

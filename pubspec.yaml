@@ -1,0 +1,21 @@
+name: quiz_builder_flutter
+description: >-
+  Flutter client for AdminKit.Quiz: fetch a published quiz from a URL, render
+  its steps (info, single choice, multiple choice, slider), collect and submit
+  answers, themed by the host app.
+version: 0.1.0
+repository: https://github.com/YuraBerez/quiz-builder-flutter
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
