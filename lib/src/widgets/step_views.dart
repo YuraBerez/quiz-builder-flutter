@@ -1,6 +1,11 @@
 /// The building blocks of one quiz screen; compose them for a custom flow.
 library;
 
+// The package stays on the flutter/material compatibility layer on purpose:
+// its public API (ThemeExtension, ThemeData, ButtonStyle) must match the types
+// of host apps that have not migrated to material_ui yet. The import is
+// deprecated upstream; the 0.2.0 release migrates together with the ecosystem.
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../model.dart';

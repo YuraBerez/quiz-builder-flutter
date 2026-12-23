@@ -1,0 +1,16 @@
+name: quiz_builder_flutter_example
+description: Demo app for the quiz_builder_flutter package.
+publish_to: none
+version: 0.1.1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  quiz_builder_flutter:
+    path: ../
+
+flutter:
+  uses-material-design: true

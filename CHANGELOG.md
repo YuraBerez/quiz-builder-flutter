@@ -8,6 +8,21 @@ All notable changes are listed here. The format follows
 
 Nothing yet.
 
+## [0.1.1] - 2026-12-23
+
+### Added
+
+- An example app (`example/`): `QuizFlow` over a hard-coded quiz, with a note on wiring
+  `QuizView.endpoint` to a live server.
+
+### Changed
+
+- The package description fits the pub.dev length guideline.
+- The deprecated `package:flutter/material.dart` imports carry an explained
+  `ignore_for_file`: the package stays on the compatibility layer on purpose, so its
+  `ThemeExtension`-based API keeps matching host apps that have not migrated to
+  `material_ui` yet. The migration is planned for 0.2.0.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
