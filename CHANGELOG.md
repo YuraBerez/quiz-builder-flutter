@@ -6,7 +6,16 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- `QuizOptionStyle` (`QuizBuilderTheme.optionStyle`): a leading widget per option
+  (`leadingBuilder`), a rounded-square selection mark (`QuizSelectionMark.roundedSquare`) with
+  size, radius and colors, the mark position, and tile padding, radius and border colors.
+- `QuizProgressStyle` (`QuizBuilderTheme.progressStyle`): a back button builder, bar height,
+  radius and track color, counter text style and format, and the side width.
+
+All new options are optional; the defaults keep the previous look (Material checkbox and radio
+icons, a 4 px progress bar), so this is a minor, non-breaking release.
 
 ## [0.1.1] - 2026-12-23
 

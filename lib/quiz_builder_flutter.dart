@@ -11,6 +11,7 @@ export 'src/client.dart';
 export 'src/client_id.dart';
 export 'src/model.dart';
 export 'src/strings.dart';
+export 'src/styles.dart';
 export 'src/theme.dart';
 export 'src/widgets/quiz_flow.dart';
 export 'src/widgets/quiz_view.dart';

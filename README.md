@@ -54,6 +54,33 @@ ThemeData(
 )
 ```
 
+#### Option tiles and progress header
+
+Both are optional and additive; unset fields keep the default look.
+
+```dart
+QuizBuilderTheme(
+  optionStyle: QuizOptionStyle(
+    // Rounded-square check instead of the Material checkbox or radio.
+    selectionMark: QuizSelectionMark.roundedSquare,
+    markSize: 24,
+    markRadius: 8,
+    borderRadius: BorderRadius.circular(16),
+    borderColor: Colors.black12,
+    // The host maps an option key to any widget; the mark moves to the trailing side.
+    leadingBuilder: (context, option, selected) => icons[option.key],
+  ),
+  progressStyle: QuizProgressStyle(
+    barHeight: 8,
+    barRadius: 8,
+    counterFormat: (current, total) => '$current of $total',
+    backBuilder: (context, onBack) => MyBackButton(onPressed: onBack),
+  ),
+)
+```
+
+See `example/` for both the default and a custom style.
+
 ## Answers
 
 The submitted document maps each question's `fieldKey` to an option key (single choice), a list of
