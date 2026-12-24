@@ -34,6 +34,32 @@ class ExampleApp extends StatelessWidget {
   );
 }
 
+/// An alternative look, shown by the Custom style toggle of the demo: rounded-square
+/// marks, option icons, a taller progress bar and a custom back button.
+/// Everything is optional; without it the quiz keeps the default look.
+QuizBuilderTheme get _styledTheme => QuizBuilderTheme(
+  optionStyle: QuizOptionStyle(
+    selectionMark: QuizSelectionMark.roundedSquare,
+    markRadius: 8,
+    borderRadius: const BorderRadius.all(Radius.circular(16)),
+    borderColor: Colors.black12,
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    leadingBuilder: (context, option, selected) => switch (option.key) {
+      'friend' => const Icon(Icons.people),
+      'search' => const Icon(Icons.search),
+      _ => null,
+    },
+  ),
+  progressStyle: QuizProgressStyle(
+    barHeight: 8,
+    barRadius: 8,
+    sideWidth: 64,
+    counterFormat: (current, total) => '$current of $total',
+    backBuilder: (context, onBack, tooltip) =>
+        TextButton(onPressed: onBack, child: Text(tooltip)),
+  ),
+);
+
 /// Shows the quiz and a thank-you message once it was submitted.
 class QuizScreen extends StatefulWidget {
   /// Creates the screen.
@@ -45,6 +71,7 @@ class QuizScreen extends StatefulWidget {
 
 class _QuizScreenState extends State<QuizScreen> {
   bool _done = false;
+  bool _styled = false;
 
   static const _quiz = QuizDocument(
     quizKey: 'demo',
@@ -88,15 +115,25 @@ class _QuizScreenState extends State<QuizScreen> {
     body: SafeArea(
       child: _done
           ? const Center(child: Text('Thanks! Answers submitted.'))
-          : QuizFlow(
-              quiz: _quiz,
-              onSubmit: (answers) async {
-                // A real app calls QuizClient.submit here.
-                debugPrint('answers: $answers');
-                return const QuizAccepted(complete: true);
-              },
-              onCompleted: () => setState(() => _done = true),
+          : Theme(
+              data: _styled
+                  ? Theme.of(context).copyWith(extensions: [_styledTheme])
+                  : Theme.of(context),
+              child: QuizFlow(
+                key: ValueKey(_styled),
+                quiz: _quiz,
+                onSubmit: (answers) async {
+                  // A real app calls QuizClient.submit here.
+                  debugPrint('answers: $answers');
+                  return const QuizAccepted(complete: true);
+                },
+                onCompleted: () => setState(() => _done = true),
+              ),
             ),
+    ),
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: () => setState(() => _styled = !_styled),
+      label: Text(_styled ? 'Default style' : 'Custom style'),
     ),
   );
 }

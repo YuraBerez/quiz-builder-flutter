@@ -8,6 +8,8 @@ library;
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'styles.dart';
+
 /// Styles the quiz widgets as a `ThemeExtension`.
 ///
 /// Every field is optional: what is not set resolves from the ambient
@@ -33,6 +35,8 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
     this.primaryButtonStyle,
     this.secondaryButtonStyle,
     this.progressColor,
+    this.optionStyle,
+    this.progressStyle,
   });
 
   /// The style of the step title.
@@ -59,6 +63,16 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
   /// The color of the progress bar.
   final Color? progressColor;
 
+  /// The style of the option tiles; unset keeps the default look.
+  ///
+  /// [lerp] switches to the other value at the midpoint (`t < 0.5`).
+  final QuizOptionStyle? optionStyle;
+
+  /// The style of the progress header; unset keeps the default look.
+  ///
+  /// [lerp] switches to the other value at the midpoint (`t < 0.5`).
+  final QuizProgressStyle? progressStyle;
+
   /// The theme from the context, or an all-defaults one.
   static QuizBuilderTheme of(BuildContext context) =>
       Theme.of(context).extension<QuizBuilderTheme>() ??
@@ -74,6 +88,8 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
     ButtonStyle? primaryButtonStyle,
     ButtonStyle? secondaryButtonStyle,
     Color? progressColor,
+    QuizOptionStyle? optionStyle,
+    QuizProgressStyle? progressStyle,
   }) {
     return QuizBuilderTheme(
       titleStyle: titleStyle ?? this.titleStyle,
@@ -84,6 +100,8 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
       primaryButtonStyle: primaryButtonStyle ?? this.primaryButtonStyle,
       secondaryButtonStyle: secondaryButtonStyle ?? this.secondaryButtonStyle,
       progressColor: progressColor ?? this.progressColor,
+      optionStyle: optionStyle ?? this.optionStyle,
+      progressStyle: progressStyle ?? this.progressStyle,
     );
   }
 
@@ -103,6 +121,8 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
           ? secondaryButtonStyle
           : other.secondaryButtonStyle,
       progressColor: Color.lerp(progressColor, other.progressColor, t),
+      optionStyle: t < 0.5 ? optionStyle : other.optionStyle,
+      progressStyle: t < 0.5 ? progressStyle : other.progressStyle,
     );
   }
 
@@ -137,6 +157,39 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
   /// The progress bar color; defaults to the theme's primary color.
   Color resolveProgressColor(BuildContext context) =>
       progressColor ?? Theme.of(context).colorScheme.primary;
+
+  /// The option tile style; defaults to an all-defaults one.
+  QuizOptionStyle resolveOptionStyle(BuildContext context) =>
+      optionStyle ?? const QuizOptionStyle();
+
+  /// The progress header style; defaults to an all-defaults one.
+  QuizProgressStyle resolveProgressStyle(BuildContext context) =>
+      progressStyle ?? const QuizProgressStyle();
+
+  /// The shape of an option tile, or `null` to keep the card shape of the
+  /// ambient theme.
+  ///
+  /// The package default corner radius is 12 when only a border color is set.
+  /// With [withBorder] false the shape keeps the radius but has no border:
+  /// use it for the inner `ListTile` so the border is painted once, by the
+  /// card.
+  ShapeBorder? resolveOptionShape(
+    BuildContext context, {
+    required bool selected,
+    bool withBorder = true,
+  }) {
+    final style = resolveOptionStyle(context);
+    final color = selected
+        ? (style.selectedBorderColor ?? style.borderColor)
+        : style.borderColor;
+    if (style.borderRadius == null && color == null) return null;
+    return RoundedRectangleBorder(
+      borderRadius: style.borderRadius ?? BorderRadius.circular(12),
+      side: color == null || !withBorder
+          ? BorderSide.none
+          : BorderSide(color: color, width: style.borderWidth ?? 1),
+    );
+  }
 
   Color _onImage(BuildContext context) => onImageColor ?? Colors.white;
 }

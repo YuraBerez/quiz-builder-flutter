@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../model.dart';
+import '../styles.dart';
 import '../theme.dart';
 
 /// The backdrop of a step: the image under a scrim, or nothing.
@@ -126,7 +127,7 @@ class QuizChoiceOptions extends StatelessWidget {
         for (final option in options)
           _OptionTile(
             key: ValueKey('quiz-option-${option.key}'),
-            label: option.label,
+            option: option,
             selected: selected.contains(option.key),
             multi: multi,
             onTap: () => _tap(option.key),
@@ -139,13 +140,13 @@ class QuizChoiceOptions extends StatelessWidget {
 class _OptionTile extends StatelessWidget {
   const _OptionTile({
     super.key,
-    required this.label,
+    required this.option,
     required this.selected,
     required this.multi,
     required this.onTap,
   });
 
-  final String label;
+  final QuizOption option;
   final bool selected;
   final bool multi;
   final VoidCallback onTap;
@@ -153,25 +154,87 @@ class _OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final icon = multi
-        ? (selected ? Icons.check_box : Icons.check_box_outline_blank)
-        : (selected ? Icons.radio_button_checked : Icons.radio_button_off);
+    final quizTheme = QuizBuilderTheme.of(context);
+    final style = quizTheme.resolveOptionStyle(context);
+    final custom = style.leadingBuilder?.call(context, option, selected);
+    final position =
+        style.markPosition ??
+        (custom == null ? QuizMarkPosition.leading : QuizMarkPosition.trailing);
+    final mark = _mark(scheme, style);
+    final markLeading = position == QuizMarkPosition.leading;
+    final Widget? leading = switch (custom) {
+      null => markLeading ? mark : null,
+      final widget when markLeading => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [mark, const SizedBox(width: 8), widget],
+      ),
+      final widget => widget,
+    };
+    final trailing = markLeading ? null : mark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Card(
         // An own opaque surface, so the label stays readable over an image.
         color: selected ? scheme.primaryContainer : scheme.surface,
+        shape: quizTheme.resolveOptionShape(context, selected: selected),
         child: ListTile(
           selected: selected,
           selectedColor: scheme.onPrimaryContainer,
           textColor: scheme.onSurface,
           iconColor: scheme.onSurface,
-          leading: Icon(icon),
-          title: Text(label),
+          contentPadding: style.padding,
+          // The radius only (for the ink clip): the card paints the border.
+          shape: quizTheme.resolveOptionShape(
+            context,
+            selected: selected,
+            withBorder: false,
+          ),
+          leading: leading,
+          title: Text(option.label),
+          trailing: trailing,
           onTap: onTap,
         ),
       ),
     );
+  }
+
+  Widget _mark(ColorScheme scheme, QuizOptionStyle style) {
+    final size = style.markSize ?? 24;
+    switch (style.selectionMark) {
+      case QuizSelectionMark.material:
+        final icon = multi
+            ? (selected ? Icons.check_box : Icons.check_box_outline_blank)
+            : (selected ? Icons.radio_button_checked : Icons.radio_button_off);
+        return Icon(
+          icon,
+          size: style.markSize,
+          color: selected ? style.markColor : null,
+        );
+      case QuizSelectionMark.roundedSquare:
+        final fill = style.markColor ?? scheme.primary;
+        return Container(
+          key: const ValueKey('quiz-option-mark'),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: selected ? fill : Colors.transparent,
+            borderRadius: BorderRadius.circular(style.markRadius ?? 6),
+            border: Border.all(
+              color: selected
+                  ? fill
+                  : (style.markBorderColor ?? scheme.outline),
+              width: 2,
+            ),
+          ),
+          child: selected
+              ? Icon(
+                  Icons.check,
+                  size: size * 0.7,
+                  color: style.markCheckColor ?? scheme.onPrimary,
+                )
+              : null,
+        );
+    }
   }
 }
 
@@ -270,17 +333,21 @@ class QuizProgressHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = QuizBuilderTheme.of(context);
+    final style = theme.resolveProgressStyle(context);
+    final side = style.sideWidth ?? 48;
+    final counter = style.counterFormat?.call(index + 1, total) ?? counterText;
     return Row(
       children: [
         SizedBox(
-          width: 48,
+          width: side,
           child: canGoBack
-              ? IconButton(
-                  key: const ValueKey('quiz-back'),
-                  icon: const Icon(Icons.arrow_back),
-                  tooltip: backTooltip,
-                  onPressed: onBack,
-                )
+              ? (style.backBuilder?.call(context, onBack, backTooltip) ??
+                    IconButton(
+                      key: const ValueKey('quiz-back'),
+                      icon: const Icon(Icons.arrow_back),
+                      tooltip: backTooltip,
+                      onPressed: onBack,
+                    ))
               : null,
         ),
         Expanded(
@@ -288,15 +355,19 @@ class QuizProgressHeader extends StatelessWidget {
             key: const ValueKey('quiz-progress'),
             value: (index + 1) / total,
             color: theme.resolveProgressColor(context),
-            borderRadius: BorderRadius.circular(4),
+            backgroundColor: style.trackColor,
+            minHeight: style.barHeight,
+            borderRadius: BorderRadius.circular(style.barRadius ?? 4),
           ),
         ),
         SizedBox(
-          width: 48,
+          width: side,
           child: Text(
-            counterText,
+            counter,
             textAlign: TextAlign.end,
-            style: theme.resolveTextStyle(context, onImage: onImage),
+            style:
+                style.counterStyle ??
+                theme.resolveTextStyle(context, onImage: onImage),
           ),
         ),
       ],
