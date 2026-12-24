@@ -154,7 +154,8 @@ class _OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final style = QuizBuilderTheme.of(context).resolveOptionStyle();
+    final quizTheme = QuizBuilderTheme.of(context);
+    final style = quizTheme.resolveOptionStyle(context);
     final custom = style.leadingBuilder?.call(context, option, selected);
     final position =
         style.markPosition ??
@@ -175,14 +176,19 @@ class _OptionTile extends StatelessWidget {
       child: Card(
         // An own opaque surface, so the label stays readable over an image.
         color: selected ? scheme.primaryContainer : scheme.surface,
-        shape: style.resolveShape(selected),
+        shape: quizTheme.resolveOptionShape(context, selected: selected),
         child: ListTile(
           selected: selected,
           selectedColor: scheme.onPrimaryContainer,
           textColor: scheme.onSurface,
           iconColor: scheme.onSurface,
           contentPadding: style.padding,
-          shape: style.resolveShape(selected),
+          // The radius only (for the ink clip): the card paints the border.
+          shape: quizTheme.resolveOptionShape(
+            context,
+            selected: selected,
+            withBorder: false,
+          ),
           leading: leading,
           title: Text(option.label),
           trailing: trailing,
@@ -327,7 +333,7 @@ class QuizProgressHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = QuizBuilderTheme.of(context);
-    final style = theme.resolveProgressStyle();
+    final style = theme.resolveProgressStyle(context);
     final side = style.sideWidth ?? 48;
     final counter = style.counterFormat?.call(index + 1, total) ?? counterText;
     return Row(
@@ -335,7 +341,7 @@ class QuizProgressHeader extends StatelessWidget {
         SizedBox(
           width: side,
           child: canGoBack
-              ? (style.backBuilder?.call(context, onBack) ??
+              ? (style.backBuilder?.call(context, onBack, backTooltip) ??
                     IconButton(
                       key: const ValueKey('quiz-back'),
                       icon: const Icon(Icons.arrow_back),

@@ -34,7 +34,7 @@ class ExampleApp extends StatelessWidget {
   );
 }
 
-/// An alternative look, shown by the second tab of the demo: rounded-square
+/// An alternative look, shown by the Custom style toggle of the demo: rounded-square
 /// marks, option icons, a taller progress bar and a custom back button.
 /// Everything is optional; without it the quiz keeps the default look.
 QuizBuilderTheme get _styledTheme => QuizBuilderTheme(
@@ -55,8 +55,8 @@ QuizBuilderTheme get _styledTheme => QuizBuilderTheme(
     barRadius: 8,
     sideWidth: 64,
     counterFormat: (current, total) => '$current of $total',
-    backBuilder: (context, onBack) =>
-        TextButton(onPressed: onBack, child: const Text('Back')),
+    backBuilder: (context, onBack, tooltip) =>
+        TextButton(onPressed: onBack, child: Text(tooltip)),
   ),
 );
 

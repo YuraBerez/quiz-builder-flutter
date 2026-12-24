@@ -38,6 +38,21 @@ void main() {
     );
   }
 
+  Future<BuildContext> contextOf(WidgetTester tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    return context;
+  }
+
   final tile = find.byKey(const ValueKey('quiz-option-a'));
   ListTile listTile(WidgetTester t) => t.widget<ListTile>(
     find.descendant(of: tile, matching: find.byType(ListTile)),
@@ -170,6 +185,25 @@ void main() {
       expect((other.shape! as RoundedRectangleBorder).side.color, Colors.blue);
     });
 
+    testWidgets('a translucent border is painted by the card only', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        theme: const QuizBuilderTheme(
+          optionStyle: QuizOptionStyle(
+            borderColor: Colors.black12,
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+          ),
+        ),
+      );
+      final cardShape = card(tester).shape! as RoundedRectangleBorder;
+      final tileShape = listTile(tester).shape! as RoundedRectangleBorder;
+      expect(cardShape.side.color, Colors.black12);
+      expect(tileShape.side, BorderSide.none);
+      expect(tileShape.borderRadius, cardShape.borderRadius);
+    });
+
     test('copyWith keeps what is not replaced', () {
       const style = QuizOptionStyle(markSize: 30);
       final copy = style.copyWith(markRadius: 3);
@@ -230,10 +264,10 @@ void main() {
             extensions: [
               QuizBuilderTheme(
                 progressStyle: QuizProgressStyle(
-                  backBuilder: (context, onBack) => GestureDetector(
+                  backBuilder: (context, onBack, tooltip) => GestureDetector(
                     key: const ValueKey('custom-back'),
                     onTap: onBack,
-                    child: const Text('Prev'),
+                    child: Text(tooltip),
                   ),
                 ),
               ),
@@ -251,6 +285,7 @@ void main() {
         ),
       );
       expect(find.byIcon(Icons.arrow_back), findsNothing);
+      expect(find.text('Back'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('custom-back')));
       expect(backs, 1);
     });
@@ -293,22 +328,93 @@ void main() {
   });
 
   group('theme extension', () {
-    test('the new fields default to null and survive copyWith and lerp', () {
-      const base = QuizBuilderTheme();
-      expect(base.optionStyle, isNull);
-      expect(base.progressStyle, isNull);
+    testWidgets(
+      'the new fields default to null and survive copyWith and lerp',
+      (tester) async {
+        final context = await contextOf(tester);
+        const base = QuizBuilderTheme();
+        expect(base.optionStyle, isNull);
+        expect(base.progressStyle, isNull);
+        expect(
+          base.resolveOptionStyle(context).selectionMark,
+          QuizSelectionMark.material,
+        );
+        const style = QuizOptionStyle(markSize: 20);
+        const progress = QuizProgressStyle(barHeight: 6);
+        final copy = base.copyWith(optionStyle: style, progressStyle: progress);
+        expect(copy.optionStyle, same(style));
+        expect(copy.progressStyle, same(progress));
+        expect(base.lerp(copy, 1).optionStyle, same(style));
+        expect(copy.lerp(base, 1).progressStyle, isNull);
+        expect(copy.lerp(base, 0).optionStyle, same(style));
+        expect(copy.lerp(base, 0.49).progressStyle, same(progress));
+        expect(base.lerp(copy, 0.5).optionStyle, same(style));
+        expect(copy.lerp(null, 1), same(copy));
+      },
+    );
+
+    test('the style classes compare by value', () {
       expect(
-        base.resolveOptionStyle().selectionMark,
-        QuizSelectionMark.material,
+        const QuizOptionStyle(markSize: 2),
+        const QuizOptionStyle(markSize: 2),
       );
-      const style = QuizOptionStyle(markSize: 20);
-      const progress = QuizProgressStyle(barHeight: 6);
-      final copy = base.copyWith(optionStyle: style, progressStyle: progress);
-      expect(copy.optionStyle, same(style));
-      expect(copy.progressStyle, same(progress));
-      expect(base.lerp(copy, 1).optionStyle, same(style));
-      expect(copy.lerp(base, 1).progressStyle, isNull);
+      expect(
+        const QuizOptionStyle(markSize: 2).hashCode,
+        const QuizOptionStyle(markSize: 2).hashCode,
+      );
+      expect(
+        const QuizOptionStyle(markSize: 2),
+        isNot(const QuizOptionStyle(markSize: 3)),
+      );
+      expect(
+        const QuizProgressStyle(barHeight: 2),
+        const QuizProgressStyle(barHeight: 2),
+      );
+      expect(
+        const QuizProgressStyle(barHeight: 2).hashCode,
+        const QuizProgressStyle(barHeight: 2).hashCode,
+      );
+      expect(
+        const QuizProgressStyle(barHeight: 2),
+        isNot(const QuizProgressStyle(barHeight: 3)),
+      );
     });
+
+    testWidgets(
+      'the shape falls back to the border color, then the default radius',
+      (tester) async {
+        final context = await contextOf(tester);
+        const only = QuizBuilderTheme(
+          optionStyle: QuizOptionStyle(
+            borderColor: Colors.grey,
+            selectedBorderColor: Colors.blue,
+          ),
+        );
+        final plain =
+            only.resolveOptionShape(context, selected: false)!
+                as RoundedRectangleBorder;
+        expect(plain.borderRadius, BorderRadius.circular(12));
+        expect(plain.side.color, Colors.grey);
+        final chosen =
+            only.resolveOptionShape(context, selected: true)!
+                as RoundedRectangleBorder;
+        expect(chosen.side.color, Colors.blue);
+        const sel = QuizBuilderTheme(
+          optionStyle: QuizOptionStyle(borderColor: Colors.grey),
+        );
+        expect(
+          (sel.resolveOptionShape(context, selected: true)!
+                  as RoundedRectangleBorder)
+              .side
+              .color,
+          Colors.grey,
+        );
+        expect(
+          const QuizBuilderTheme().resolveOptionShape(context, selected: true),
+          isNull,
+        );
+      },
+    );
   });
 
   testWidgets('QuizFlow shows the styled mark and counter end to end', (

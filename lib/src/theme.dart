@@ -64,9 +64,13 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
   final Color? progressColor;
 
   /// The style of the option tiles; unset keeps the default look.
+  ///
+  /// [lerp] switches to the other value at the midpoint (`t < 0.5`).
   final QuizOptionStyle? optionStyle;
 
   /// The style of the progress header; unset keeps the default look.
+  ///
+  /// [lerp] switches to the other value at the midpoint (`t < 0.5`).
   final QuizProgressStyle? progressStyle;
 
   /// The theme from the context, or an all-defaults one.
@@ -155,12 +159,37 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
       progressColor ?? Theme.of(context).colorScheme.primary;
 
   /// The option tile style; defaults to an all-defaults one.
-  QuizOptionStyle resolveOptionStyle() =>
+  QuizOptionStyle resolveOptionStyle(BuildContext context) =>
       optionStyle ?? const QuizOptionStyle();
 
   /// The progress header style; defaults to an all-defaults one.
-  QuizProgressStyle resolveProgressStyle() =>
+  QuizProgressStyle resolveProgressStyle(BuildContext context) =>
       progressStyle ?? const QuizProgressStyle();
+
+  /// The shape of an option tile, or `null` to keep the card shape of the
+  /// ambient theme.
+  ///
+  /// The package default corner radius is 12 when only a border color is set.
+  /// With [withBorder] false the shape keeps the radius but has no border:
+  /// use it for the inner `ListTile` so the border is painted once, by the
+  /// card.
+  ShapeBorder? resolveOptionShape(
+    BuildContext context, {
+    required bool selected,
+    bool withBorder = true,
+  }) {
+    final style = resolveOptionStyle(context);
+    final color = selected
+        ? (style.selectedBorderColor ?? style.borderColor)
+        : style.borderColor;
+    if (style.borderRadius == null && color == null) return null;
+    return RoundedRectangleBorder(
+      borderRadius: style.borderRadius ?? BorderRadius.circular(12),
+      side: color == null || !withBorder
+          ? BorderSide.none
+          : BorderSide(color: color, width: style.borderWidth ?? 1),
+    );
+  }
 
   Color _onImage(BuildContext context) => onImageColor ?? Colors.white;
 }

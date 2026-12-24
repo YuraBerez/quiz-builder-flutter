@@ -83,6 +83,12 @@ class QuizOptionStyle {
 
   /// Where the mark sits. By default it is leading, or trailing when
   /// [leadingBuilder] gives the option a leading widget.
+  ///
+  /// The default is decided per option: if [leadingBuilder] returns `null`
+  /// for some options, their marks stay leading while the others get
+  /// trailing marks, so the marks do not line up in one list. Set this field
+  /// for a uniform layout. With [QuizMarkPosition.leading] and a leading
+  /// widget, the tile shows the mark and then the widget.
   final QuizMarkPosition? markPosition;
 
   /// The side of the mark in logical pixels; defaults to 24.
@@ -107,7 +113,9 @@ class QuizOptionStyle {
   /// The padding inside the tile; defaults to the `ListTile` padding.
   final EdgeInsetsGeometry? padding;
 
-  /// The corner radius of the tile; defaults to the card shape of the theme.
+  /// The corner radius of the tile. When only a border color is set, the
+  /// package default radius of 12 applies; otherwise it follows the card
+  /// shape of the theme.
   final BorderRadius? borderRadius;
 
   /// The border color of an unselected tile; no border by default.
@@ -118,18 +126,6 @@ class QuizOptionStyle {
 
   /// The border width; defaults to 1 when a border color is set.
   final double? borderWidth;
-
-  /// The tile shape, or `null` to keep the card shape of the theme.
-  ShapeBorder? resolveShape(bool selected) {
-    final color = selected ? (selectedBorderColor ?? borderColor) : borderColor;
-    if (borderRadius == null && color == null) return null;
-    return RoundedRectangleBorder(
-      borderRadius: borderRadius ?? BorderRadius.circular(12),
-      side: color == null
-          ? BorderSide.none
-          : BorderSide(color: color, width: borderWidth ?? 1),
-    );
-  }
 
   /// A copy with the given fields replaced.
   QuizOptionStyle copyWith({
@@ -163,12 +159,48 @@ class QuizOptionStyle {
       borderWidth: borderWidth ?? this.borderWidth,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QuizOptionStyle &&
+          other.leadingBuilder == leadingBuilder &&
+          other.selectionMark == selectionMark &&
+          other.markPosition == markPosition &&
+          other.markSize == markSize &&
+          other.markRadius == markRadius &&
+          other.markColor == markColor &&
+          other.markCheckColor == markCheckColor &&
+          other.markBorderColor == markBorderColor &&
+          other.padding == padding &&
+          other.borderRadius == borderRadius &&
+          other.borderColor == borderColor &&
+          other.selectedBorderColor == selectedBorderColor &&
+          other.borderWidth == borderWidth;
+
+  @override
+  int get hashCode => Object.hash(
+    leadingBuilder,
+    selectionMark,
+    markPosition,
+    markSize,
+    markRadius,
+    markColor,
+    markCheckColor,
+    markBorderColor,
+    padding,
+    borderRadius,
+    borderColor,
+    selectedBorderColor,
+    borderWidth,
+  );
 }
 
 /// Builds the back button of the progress header; [onBack] goes one step
-/// back.
+/// back and [tooltip] is the localized label (`QuizBuilderStrings.back`) to
+/// use as the tooltip or semantic label of the custom button.
 typedef QuizBackButtonBuilder =
-    Widget Function(BuildContext context, VoidCallback onBack);
+    Widget Function(BuildContext context, VoidCallback onBack, String tooltip);
 
 /// Formats the step counter, for example `'2 of 7'`; [current] is one-based.
 typedef QuizCounterFormat = String Function(int current, int total);
@@ -192,7 +224,8 @@ class QuizProgressStyle {
   });
 
   /// Builds the back button; shown only where a step back is possible. It
-  /// replaces the default arrow button.
+  /// replaces the default arrow button, including its `quiz-back` key, so
+  /// give the widget its own key if tests need one.
   final QuizBackButtonBuilder? backBuilder;
 
   /// The bar height in logical pixels; defaults to 4.
@@ -234,4 +267,27 @@ class QuizProgressStyle {
       sideWidth: sideWidth ?? this.sideWidth,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QuizProgressStyle &&
+          other.backBuilder == backBuilder &&
+          other.barHeight == barHeight &&
+          other.barRadius == barRadius &&
+          other.trackColor == trackColor &&
+          other.counterStyle == counterStyle &&
+          other.counterFormat == counterFormat &&
+          other.sideWidth == sideWidth;
+
+  @override
+  int get hashCode => Object.hash(
+    backBuilder,
+    barHeight,
+    barRadius,
+    trackColor,
+    counterStyle,
+    counterFormat,
+    sideWidth,
+  );
 }
