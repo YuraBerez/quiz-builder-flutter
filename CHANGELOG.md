@@ -6,6 +6,14 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- `QuizOption.exclusive` (JSON `exclusive`, default `false`): in a multiple-choice step, selecting an
+  exclusive option replaces the whole selection with it, and selecting any other option clears the
+  selected exclusive options. Documents without the field parse as before.
+
 ### Added
 
 - `QuizOptionStyle` (`QuizBuilderTheme.optionStyle`): a leading widget per option

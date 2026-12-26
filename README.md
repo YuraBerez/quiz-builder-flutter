@@ -81,6 +81,16 @@ QuizBuilderTheme(
 
 See `example/` for both the default and a custom style.
 
+## Options
+
+Each option of a choice step is a `QuizOption`:
+
+| Field       | Type     | Default  | Meaning |
+| ----------- | -------- | -------- | ------- |
+| `key`       | `String` | required | The stable key stored as the answer value. |
+| `label`     | `String` | required | The text shown to the user. |
+| `exclusive` | `bool`   | `false`  | Multiple choice only: selecting it clears all other selections, and selecting any other option clears it (for example a "None of these" option). |
+
 ## Answers
 
 The submitted document maps each question's `fieldKey` to an option key (single choice), a list of

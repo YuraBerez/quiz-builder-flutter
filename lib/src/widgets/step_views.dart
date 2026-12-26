@@ -110,14 +110,22 @@ class QuizChoiceOptions extends StatelessWidget {
 
   void _tap(String key) {
     if (!multi) return onChanged([key]);
-    onChanged(
-      selected.contains(key)
-          ? [
-              for (final k in selected)
-                if (k != key) k,
-            ]
-          : [...selected, key],
-    );
+    if (selected.contains(key)) {
+      return onChanged([
+        for (final k in selected)
+          if (k != key) k,
+      ]);
+    }
+    final exclusiveKeys = {
+      for (final o in options)
+        if (o.exclusive) o.key,
+    };
+    if (exclusiveKeys.contains(key)) return onChanged([key]);
+    onChanged([
+      for (final k in selected)
+        if (!exclusiveKeys.contains(k)) k,
+      key,
+    ]);
   }
 
   @override

@@ -63,13 +63,22 @@ class QuizDocument {
 /// One option of a choice step.
 class QuizOption {
   /// Creates an option.
-  const QuizOption({required this.key, required this.label});
+  const QuizOption({
+    required this.key,
+    required this.label,
+    this.exclusive = false,
+  });
 
   /// The stable key stored as the answer value.
   final String key;
 
   /// The text shown to the user.
   final String label;
+
+  /// In a multiple-choice step, selecting this option clears every other
+  /// selection, and selecting any other option clears this one. Defaults to
+  /// `false`; ignored by single-choice steps.
+  final bool exclusive;
 }
 
 /// One screen of the quiz. Only a question step has a [fieldKey].
@@ -227,6 +236,7 @@ List<QuizOption> _options(Map<String, Object?> step) {
       QuizOption(
         key: _string(_map(o, 'option'), 'key'),
         label: _string(_map(o, 'option'), 'label'),
+        exclusive: _map(o, 'option')['exclusive'] == true,
       ),
   ]);
 }

@@ -5,6 +5,26 @@ import 'support/documents.dart';
 
 void main() {
   group('QuizDocument.parse', () {
+    test('parses the exclusive flag and defaults it to false', () {
+      final doc = fullDocumentJson();
+      doc['steps'] = [
+        {
+          'type': 'multi',
+          'fieldKey': 'topics',
+          'title': 'Topics?',
+          'options': [
+            {'key': 'a', 'label': 'A'},
+            {'key': 'b', 'label': 'B', 'exclusive': true},
+          ],
+        },
+      ];
+
+      final multi = QuizDocument.parse(doc).steps.single as MultiChoiceStep;
+
+      expect(multi.options[0].exclusive, isFalse);
+      expect(multi.options[1].exclusive, isTrue);
+    });
+
     test('parses a document with all four step types', () {
       final quiz = fullDocument();
 
