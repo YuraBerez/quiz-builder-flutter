@@ -17,6 +17,11 @@ All notable changes are listed here. The format follows
 - `QuizFlow.onExit`: when set, step 1 shows the back arrow and calls it. Without it nothing
   changes.
 
+### Fixed
+
+- With `QuizFlow.onExit` set, step 1 hides the back arrow while the submit runs, instead of
+  showing an arrow that did nothing.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

@@ -169,10 +169,12 @@ class _QuizFlowState extends State<QuizFlow> {
                 QuizProgressHeader(
                   index: _index,
                   total: widget.quiz.steps.length,
+                  // Step 1 shows the exit arrow only while nothing is in
+                  // flight, the same way it has no arrow without onExit.
                   canGoBack:
                       _index > 0 ||
                       _phase == _Phase.submitFailed ||
-                      widget.onExit != null,
+                      (widget.onExit != null && _phase != _Phase.submitting),
                   onBack: _back,
                   counterText: widget.strings.stepOf(
                     _index + 1,

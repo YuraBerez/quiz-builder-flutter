@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_builder_flutter/quiz_builder_flutter.dart';
@@ -173,6 +175,60 @@ void main() {
     expect(exits, 1);
     expect(find.text('First'), findsOneWidget);
   });
+
+  testWidgets('onExit hides the back arrow on step 1 while submitting', (
+    tester,
+  ) async {
+    final pending = Completer<QuizSubmitResult>();
+    var exits = 0;
+    await pump(
+      tester,
+      quiz: documentOf([
+        {'type': 'info', 'title': 'Only'},
+      ]),
+      onSubmit: (_) => pending.future,
+      onExit: () => exits++,
+    );
+    expect(find.byKey(const ValueKey('quiz-back')), findsOneWidget);
+
+    await tester.tap(next);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('quiz-back')), findsNothing);
+
+    pending.complete(const QuizSubmitUnavailable());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('quiz-back')), findsOneWidget);
+    expect(exits, 0);
+  });
+
+  testWidgets(
+    'after a failed submit, back returns to answering and only then exits',
+    (tester) async {
+      var exits = 0;
+      await pump(
+        tester,
+        quiz: singleQuestion(),
+        onSubmit: (_) async => const QuizSubmitUnavailable(),
+        onExit: () => exits++,
+      );
+
+      await tester.tap(find.text('Free'));
+      await tester.pump();
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('quiz-retry')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('quiz-back')));
+      await tester.pumpAndSettle();
+      expect(exits, 0);
+      expect(find.byKey(const ValueKey('quiz-retry')), findsNothing);
+      expect(find.byKey(const ValueKey('quiz-next')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('quiz-back')));
+      await tester.pumpAndSettle();
+      expect(exits, 1);
+    },
+  );
 
   testWidgets('without onExit step 1 has no back arrow', (tester) async {
     await pump(
