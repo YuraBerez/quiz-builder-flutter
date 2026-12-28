@@ -12,6 +12,7 @@ void main() {
     VoidCallback? onCompleted,
     VoidCallback? onSkip,
     VoidCallback? onQuizOutdated,
+    VoidCallback? onExit,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -22,6 +23,7 @@ void main() {
             onCompleted: onCompleted ?? () {},
             onSkip: onSkip,
             onQuizOutdated: onQuizOutdated,
+            onExit: onExit,
           ),
         ),
       ),
@@ -144,6 +146,44 @@ void main() {
       expect(completed, 1);
     },
   );
+
+  testWidgets('onExit shows the back arrow on step 1 and is called', (
+    tester,
+  ) async {
+    var exits = 0;
+    await pump(
+      tester,
+      quiz: documentOf([
+        {'type': 'info', 'title': 'First'},
+        {'type': 'info', 'title': 'Second'},
+      ]),
+      onSubmit: (_) async => const QuizAccepted(complete: true),
+      onExit: () => exits++,
+    );
+    expect(find.byKey(const ValueKey('quiz-back')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('quiz-back')));
+    await tester.pump();
+    expect(exits, 1);
+    expect(find.text('First'), findsOneWidget);
+
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('quiz-back')));
+    await tester.pumpAndSettle();
+    expect(exits, 1);
+    expect(find.text('First'), findsOneWidget);
+  });
+
+  testWidgets('without onExit step 1 has no back arrow', (tester) async {
+    await pump(
+      tester,
+      quiz: documentOf([
+        {'type': 'info', 'title': 'First'},
+      ]),
+      onSubmit: (_) async => const QuizAccepted(complete: true),
+    );
+    expect(find.byKey(const ValueKey('quiz-back')), findsNothing);
+  });
 
   testWidgets('back returns to the previous step and keeps the answer', (
     tester,

@@ -93,4 +93,93 @@ void main() {
     final mid = a.lerp(b, 0.5).progressColor!;
     expect(mid.r, closeTo(0.5, 0.01));
   });
+
+  testWidgets('the step counter style defaults to a smaller label style', (
+    tester,
+  ) async {
+    final theme = ThemeData(
+      textTheme: const TextTheme(
+        labelMedium: TextStyle(fontSize: 12),
+        bodyLarge: TextStyle(fontSize: 18),
+      ),
+    );
+    final context = await contextOf(tester, theme: theme);
+    final quizTheme = QuizBuilderTheme.of(context);
+    expect(
+      quizTheme.resolveStepCounterStyle(context, onImage: false).fontSize,
+      12,
+    );
+    expect(
+      quizTheme.resolveStepCounterStyle(context, onImage: true).color,
+      Colors.white,
+    );
+  });
+
+  testWidgets('the step counter style slot wins over the default', (
+    tester,
+  ) async {
+    final context = await contextOf(
+      tester,
+      theme: ThemeData(
+        extensions: const [
+          QuizBuilderTheme(stepCounterStyle: TextStyle(fontSize: 9)),
+        ],
+      ),
+    );
+    expect(
+      QuizBuilderTheme.of(
+        context,
+      ).resolveStepCounterStyle(context, onImage: false).fontSize,
+      9,
+    );
+  });
+
+  testWidgets('the progress track color and bar height have defaults', (
+    tester,
+  ) async {
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+    );
+    final context = await contextOf(tester, theme: theme);
+    final quizTheme = QuizBuilderTheme.of(context);
+    expect(
+      quizTheme.resolveProgressTrackColor(context),
+      theme.colorScheme.secondaryContainer,
+    );
+    expect(quizTheme.resolveProgressBarHeight(context), 4);
+  });
+
+  testWidgets('the progress track color and bar height slots win', (
+    tester,
+  ) async {
+    final context = await contextOf(
+      tester,
+      theme: ThemeData(
+        extensions: const [
+          QuizBuilderTheme(
+            progressTrackColor: Colors.grey,
+            progressBarHeight: 9,
+          ),
+        ],
+      ),
+    );
+    final quizTheme = QuizBuilderTheme.of(context);
+    expect(quizTheme.resolveProgressTrackColor(context), Colors.grey);
+    expect(quizTheme.resolveProgressBarHeight(context), 9);
+  });
+
+  test('copyWith and lerp carry the new slots', () {
+    const a = QuizBuilderTheme(
+      stepCounterStyle: TextStyle(fontSize: 10),
+      progressTrackColor: Color(0xFF000000),
+      progressBarHeight: 2,
+    );
+    final copy = a.copyWith(progressBarHeight: 6);
+    expect(copy.stepCounterStyle?.fontSize, 10);
+    expect(copy.progressTrackColor, const Color(0xFF000000));
+    expect(copy.progressBarHeight, 6);
+    final mid = a.lerp(copy, 0.5);
+    expect(mid.progressBarHeight, 4);
+    expect(mid.stepCounterStyle?.fontSize, 10);
+  });
 }

@@ -6,6 +6,8 @@ library;
 // of host apps that have not migrated to material_ui yet. The import is
 // deprecated upstream; the 0.2.0 release migrates together with the ecosystem.
 // ignore_for_file: deprecated_member_use
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 
 import 'styles.dart';
@@ -37,6 +39,9 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
     this.progressColor,
     this.optionStyle,
     this.progressStyle,
+    this.stepCounterStyle,
+    this.progressTrackColor,
+    this.progressBarHeight,
   });
 
   /// The style of the step title.
@@ -73,6 +78,17 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
   /// [lerp] switches to the other value at the midpoint (`t < 0.5`).
   final QuizProgressStyle? progressStyle;
 
+  /// The style of the step counter (`2 / 7`); unset resolves to the label
+  /// style of the ambient theme, smaller than [textStyle].
+  final TextStyle? stepCounterStyle;
+
+  /// The color of the progress bar track; unset resolves from the ambient
+  /// theme.
+  final Color? progressTrackColor;
+
+  /// The height of the progress bar in logical pixels; unset resolves to 4.
+  final double? progressBarHeight;
+
   /// The theme from the context, or an all-defaults one.
   static QuizBuilderTheme of(BuildContext context) =>
       Theme.of(context).extension<QuizBuilderTheme>() ??
@@ -90,6 +106,9 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
     Color? progressColor,
     QuizOptionStyle? optionStyle,
     QuizProgressStyle? progressStyle,
+    TextStyle? stepCounterStyle,
+    Color? progressTrackColor,
+    double? progressBarHeight,
   }) {
     return QuizBuilderTheme(
       titleStyle: titleStyle ?? this.titleStyle,
@@ -102,6 +121,9 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
       progressColor: progressColor ?? this.progressColor,
       optionStyle: optionStyle ?? this.optionStyle,
       progressStyle: progressStyle ?? this.progressStyle,
+      stepCounterStyle: stepCounterStyle ?? this.stepCounterStyle,
+      progressTrackColor: progressTrackColor ?? this.progressTrackColor,
+      progressBarHeight: progressBarHeight ?? this.progressBarHeight,
     );
   }
 
@@ -123,6 +145,21 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
       progressColor: Color.lerp(progressColor, other.progressColor, t),
       optionStyle: t < 0.5 ? optionStyle : other.optionStyle,
       progressStyle: t < 0.5 ? progressStyle : other.progressStyle,
+      stepCounterStyle: TextStyle.lerp(
+        stepCounterStyle,
+        other.stepCounterStyle,
+        t,
+      ),
+      progressTrackColor: Color.lerp(
+        progressTrackColor,
+        other.progressTrackColor,
+        t,
+      ),
+      progressBarHeight: lerpDouble(
+        progressBarHeight,
+        other.progressBarHeight,
+        t,
+      ),
     );
   }
 
@@ -157,6 +194,33 @@ class QuizBuilderTheme extends ThemeExtension<QuizBuilderTheme> {
   /// The progress bar color; defaults to the theme's primary color.
   Color resolveProgressColor(BuildContext context) =>
       progressColor ?? Theme.of(context).colorScheme.primary;
+
+  /// The step counter style: [stepCounterStyle], the label style of the
+  /// ambient theme, and [onImageColor] (or white) over an image.
+  TextStyle resolveStepCounterStyle(
+    BuildContext context, {
+    required bool onImage,
+  }) {
+    final base =
+        stepCounterStyle ??
+        Theme.of(context).textTheme.labelMedium ??
+        const TextStyle(fontSize: 12);
+    return onImage ? base.copyWith(color: _onImage(context)) : base;
+  }
+
+  /// The progress track color; defaults to the ambient progress indicator
+  /// theme, then the secondary container color.
+  Color resolveProgressTrackColor(BuildContext context) =>
+      progressTrackColor ??
+      ProgressIndicatorTheme.of(context).linearTrackColor ??
+      Theme.of(context).colorScheme.secondaryContainer;
+
+  /// The progress bar height; defaults to the ambient progress indicator
+  /// theme, then 4.
+  double resolveProgressBarHeight(BuildContext context) =>
+      progressBarHeight ??
+      ProgressIndicatorTheme.of(context).linearMinHeight ??
+      4;
 
   /// The option tile style; defaults to an all-defaults one.
   QuizOptionStyle resolveOptionStyle(BuildContext context) =>
