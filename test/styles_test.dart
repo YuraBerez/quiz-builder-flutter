@@ -221,9 +221,9 @@ void main() {
       final bar = tester.widget<LinearProgressIndicator>(
         find.byKey(const ValueKey('quiz-progress')),
       );
-      expect(bar.minHeight, isNull);
+      expect(bar.minHeight, 4);
       expect(bar.borderRadius, BorderRadius.circular(4));
-      expect(bar.backgroundColor, isNull);
+      expect(bar.backgroundColor, isNotNull);
       expect(find.byIcon(Icons.arrow_back), findsOneWidget);
       expect(find.text('2 / 4'), findsOneWidget);
       expect(
@@ -252,6 +252,49 @@ void main() {
       expect(bar.borderRadius, BorderRadius.circular(2));
       expect(bar.backgroundColor, Colors.black12);
       expect(bar.color, Colors.orange);
+    });
+
+    testWidgets('theme slots style the track and the counter', (tester) async {
+      await pump(
+        tester,
+        header: true,
+        theme: const QuizBuilderTheme(
+          progressTrackColor: Colors.grey,
+          progressBarHeight: 7,
+          stepCounterStyle: TextStyle(fontSize: 11),
+        ),
+      );
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.byKey(const ValueKey('quiz-progress')),
+      );
+      expect(bar.minHeight, 7);
+      expect(bar.backgroundColor, Colors.grey);
+      expect(tester.widget<Text>(find.text('2 / 4')).style?.fontSize, 11);
+    });
+
+    testWidgets('progressStyle still wins over the theme slots', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        header: true,
+        theme: const QuizBuilderTheme(
+          progressTrackColor: Colors.grey,
+          progressBarHeight: 7,
+          stepCounterStyle: TextStyle(fontSize: 11),
+          progressStyle: QuizProgressStyle(
+            barHeight: 10,
+            trackColor: Colors.black12,
+            counterStyle: TextStyle(fontSize: 20),
+          ),
+        ),
+      );
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.byKey(const ValueKey('quiz-progress')),
+      );
+      expect(bar.minHeight, 10);
+      expect(bar.backgroundColor, Colors.black12);
+      expect(tester.widget<Text>(find.text('2 / 4')).style?.fontSize, 20);
     });
 
     testWidgets('the back builder replaces the arrow and calls onBack', (

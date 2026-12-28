@@ -35,6 +35,7 @@ class QuizFlow extends StatefulWidget {
     required this.onCompleted,
     this.onSkip,
     this.onQuizOutdated,
+    this.onExit,
     this.strings = const QuizBuilderStrings(),
   });
 
@@ -59,6 +60,15 @@ class QuizFlow extends StatefulWidget {
   /// unpublished ([QuizVersionMismatch], [QuizSubmitNotPublished]): fetch
   /// the quiz again. [QuizView] does this for you.
   final VoidCallback? onQuizOutdated;
+
+  /// Called when the user taps the back arrow on the first step.
+  ///
+  /// When set, step 1 shows the same back arrow later steps use and calls
+  /// this instead of navigating; the host decides what leaving means (for
+  /// example popping the route). When null, step 1 has no back arrow. The
+  /// flow does not intercept the system back gesture: wrap it in a
+  /// `PopScope` if the host needs that.
+  final VoidCallback? onExit;
 
   /// The texts of the buttons and messages.
   final QuizBuilderStrings strings;
@@ -100,6 +110,10 @@ class _QuizFlowState extends State<QuizFlow> {
   }
 
   void _back() {
+    if (_index == 0 && _phase == _Phase.answering) {
+      widget.onExit?.call();
+      return;
+    }
     setState(() {
       if (_phase == _Phase.submitFailed) {
         _phase = _Phase.answering;
@@ -155,7 +169,12 @@ class _QuizFlowState extends State<QuizFlow> {
                 QuizProgressHeader(
                   index: _index,
                   total: widget.quiz.steps.length,
-                  canGoBack: _index > 0 || _phase == _Phase.submitFailed,
+                  // Step 1 shows the exit arrow only while nothing is in
+                  // flight, the same way it has no arrow without onExit.
+                  canGoBack:
+                      _index > 0 ||
+                      _phase == _Phase.submitFailed ||
+                      (widget.onExit != null && _phase != _Phase.submitting),
                   onBack: _back,
                   counterText: widget.strings.stepOf(
                     _index + 1,

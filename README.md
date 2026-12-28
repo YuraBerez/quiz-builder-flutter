@@ -81,6 +81,21 @@ QuizBuilderTheme(
 
 See `example/` for both the default and a custom style.
 
+#### Step counter, progress track and exit
+
+```dart
+QuizBuilderTheme(
+  // The step counter text; defaults to the ambient label style.
+  stepCounterStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+  progressTrackColor: Colors.black12,
+  progressBarHeight: 6,
+)
+```
+
+`QuizFlow.onExit` adds a back arrow on step 1 that calls your callback instead of navigating, for
+example to pop the route. The arrow is hidden while a submit runs. The flow does not intercept the
+system back gesture; wrap the screen in `PopScope` if that gesture should also reach `onExit`.
+
 ## Options
 
 Each option of a choice step is a `QuizOption`:

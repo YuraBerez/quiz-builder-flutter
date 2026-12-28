@@ -6,6 +6,22 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
+### Added
+
+- `QuizBuilderTheme.stepCounterStyle`: the text style of the step counter, which no longer uses
+  the lead text style; it defaults to the label style of the ambient theme.
+- `QuizBuilderTheme.progressTrackColor` and `QuizBuilderTheme.progressBarHeight`, with
+  ThemeData-derived defaults. `QuizProgressStyle` values still win when set.
+- `QuizFlow.onExit`: when set, step 1 shows the back arrow and calls it. Without it nothing
+  changes.
+
+### Fixed
+
+- With `QuizFlow.onExit` set, step 1 hides the back arrow while the submit runs, instead of
+  showing an arrow that did nothing.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

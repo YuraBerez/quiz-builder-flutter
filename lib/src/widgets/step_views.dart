@@ -363,8 +363,10 @@ class QuizProgressHeader extends StatelessWidget {
             key: const ValueKey('quiz-progress'),
             value: (index + 1) / total,
             color: theme.resolveProgressColor(context),
-            backgroundColor: style.trackColor,
-            minHeight: style.barHeight,
+            backgroundColor:
+                style.trackColor ?? theme.resolveProgressTrackColor(context),
+            minHeight:
+                style.barHeight ?? theme.resolveProgressBarHeight(context),
             borderRadius: BorderRadius.circular(style.barRadius ?? 4),
           ),
         ),
@@ -375,7 +377,7 @@ class QuizProgressHeader extends StatelessWidget {
             textAlign: TextAlign.end,
             style:
                 style.counterStyle ??
-                theme.resolveTextStyle(context, onImage: onImage),
+                theme.resolveStepCounterStyle(context, onImage: onImage),
           ),
         ),
       ],
